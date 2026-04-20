@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sudut Layar — Creative Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400;500&family=Bebas+Neue&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #090f1a;
+      --paper: #f0f4fa;
+      --cream: #e4ecf7;
+      --warm: #93b4d8;
+      --copper: #2d6fbb;
+      --rust: #1a3f72;
+      --charcoal: #1a2a42;
+      --text: #0f1e33;
+      --muted: #5a718a;
+    }
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--paper);
+      color: var(--text);
+      font-family: 'Cormorant Garamond', serif;
+      cursor: none;
+      overflow-x: hidden;
+    }
+    /* CURSOR */
+    .cursor {
+      position: fixed; width: 10px; height: 10px; border-radius: 50%;
+      background: var(--copper); pointer-events: none; z-index: 9999;
+      transform: translate(-50%, -50%); transition: transform 0.1s, width 0.3s, height 0.3s;
+      mix-blend-mode: multiply;
+    }
+    .cursor-ring {
+      position: fixed; width: 38px; height: 38px; border-radius: 50%;
+      border: 1px solid var(--copper); pointer-events: none; z-index: 9998;
+      transform: translate(-50%, -50%); transition: all 0.18s ease; opacity: 0.6;
+    }
+    /* NOISE */
+    body::after {
+      content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 9990; opacity: 0.4;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    }
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 500;
+      padding: 1.5rem 3rem; display: flex; align-items: center;
+      justify-content: space-between; background: var(--paper);
+    }
+    .nav-logo { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; }
+    .logo-mark { width: 44px; height: 44px; flex-shrink: 0; }
+    .logo-wordmark { display: flex; flex-direction: column; line-height: 1; }
+    .logo-main { font-family: 'Bebas Neue', sans-serif; font-size: 1.35rem; letter-spacing: 3px; color: var(--ink); }
+    .logo-sub { font-family: 'DM Mono', monospace; font-size: 0.55rem; letter-spacing: 3px; color: var(--copper); text-transform: uppercase; }
+    .nav-links { display: flex; align-items: center; gap: 2.5rem; list-style: none; }
+    .nav-links a { font-family: 'DM Mono', monospace; font-size: 0.72rem; letter-spacing: 2px; text-transform: uppercase; color: var(--charcoal); text-decoration: none; transition: color 0.2s; position: relative; }
+    .nav-links a::after { content: ''; position: absolute; bottom: -3px; left: 0; width: 0; height: 1px; background: var(--copper); transition: width 0.3s; }
+    .nav-links a:hover { color: var(--copper); }
+    .nav-links a:hover::after { width: 100%; }
+    .btn-login { font-family: 'DM Mono', monospace; font-size: 0.7rem; letter-spacing: 2px; text-transform: uppercase; background: var(--ink); color: var(--paper); border: none; padding: 0.6rem 1.4rem; cursor: none; transition: background 0.25s, color 0.25s; }
+    .btn-login:hover { background: var(--copper); }
+    .user-indicator { display: none; align-items: center; gap: 0.5rem; font-family: 'DM Mono', monospace; font-size: 0.65rem; letter-spacing: 1.5px; color: var(--copper); }
+    .user-indicator.show { display: flex; }
+    .user-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--copper); }
+    .nav-right { display: flex; align-items: center; gap: 1rem; }
+    /* HERO */
+    #hero { min-height: 100vh; display: grid; grid-template-rows: 1fr auto; padding: 0 3rem 3rem; position: relative; overflow: hidden; }
+    #hero::before { content: ''; position: absolute; top: 20%; right: -10%; width: 600px; height: 600px; border-radius: 50%; background: radial-gradient(circle, rgba(45,111,187,0.12) 0%, transparent 70%); pointer-events: none; }
+    .hero-bg-text { position: absolute; bottom: -0.1em; left: -0.02em; font-family: 'Bebas Neue', sans-serif; font-size: clamp(14vw,20vw,22vw); line-height: 0.85; color: transparent; -webkit-text-stroke: 1px rgba(0,0,0,0.06); user-select: none; pointer-events: none; white-space: nowrap; letter-spacing: -2px; }
+    .hero-content { display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 5vh; padding-top: 40vh; }
+    .hero-eyebrow { font-family: 'DM Mono', monospace; font-size: 0.72rem; letter-spacing: 3px; text-transform: uppercase; color: var(--copper); margin-bottom: 1.5rem; display: flex; align-items: center; gap: 1rem; animation: fadeIn 1s ease 0.3s backwards; }
+    .hero-eyebrow::before { content: ''; display: block; width: 40px; height: 1px; background: var(--copper); }
+    .hero-headline { font-size: clamp(3.5rem,7vw,7rem); font-weight: 300; line-height: 1; letter-spacing: -1px; max-width: 800px; animation: slideUp 1s ease 0.5s backwards; }
+    .hero-headline em { font-style: italic; color: var(--copper); }
+    .hero-foot { display: flex; align-items: flex-end; justify-content: space-between; animation: fadeIn 1s ease 0.9s backwards; }
+    .hero-desc { max-width: 320px; font-size: 1rem; line-height: 1.7; color: var(--muted); font-weight: 300; }
+    .hero-cta { display: flex; align-items: center; gap: 1rem; text-decoration: none; font-family: 'DM Mono', monospace; font-size: 0.72rem; letter-spacing: 2px; text-transform: uppercase; color: var(--text); transition: gap 0.3s; cursor: none; }
+    .hero-cta:hover { gap: 1.5rem; color: var(--copper); }
+    .cta-arrow { width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--charcoal); display: grid; place-items: center; transition: background 0.3s, border-color 0.3s; font-size: 1.1rem; }
+    .hero-cta:hover .cta-arrow { background: var(--copper); border-color: var(--copper); color: white; }
+    /* MARQUEE */
+    .marquee-band { background: var(--rust); padding: 1.1rem 0; overflow: hidden; display: flex; }
+    .marquee-track { display: flex; gap: 3rem; animation: marquee 25s linear infinite; white-space: nowrap; }
+    .marquee-item { font-family: 'DM Mono', monospace; font-size: 0.72rem; letter-spacing: 3px; text-transform: uppercase; color: var(--warm); display: flex; align-items: center; gap: 1.5rem; flex-shrink: 0; }
+    .marquee-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--warm); }
+    @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+    /* SECTIONS */
+    section { padding: 7rem 3rem; }
+    .section-tag { font-family: 'DM Mono', monospace; font-size: 0.65rem; letter-spacing: 3px; text-transform: uppercase; color: var(--copper); margin-bottom: 3rem; display: flex; align-items: center; gap: 0.75rem; }
+    .section-tag::before { content: ''; width: 24px; height: 1px; background: var(--copper); }
+    .section-tag span { color: var(--muted); margin-left: 0.2rem; }
+    /* WORK */
+    #work { background: var(--paper); }
+    .work-header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 4rem; }
+    .work-headline { font-size: clamp(2.5rem,4vw,4rem); font-weight: 300; letter-spacing: -0.5px; line-height: 1.1; }
+    .work-headline em { font-style: italic; color: var(--copper); }
+    .view-all { font-family: 'DM Mono', monospace; font-size: 0.7rem; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); text-decoration: none; display: flex; align-items: center; gap: 0.5rem; transition: color 0.2s; }
+    .view-all:hover { color: var(--copper); }
+    .portfolio-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5px; background: var(--charcoal); }
+    .portfolio-grid > * { background: var(--paper); }
+    .proj { position: relative; overflow: hidden; cursor: none; }
+    .proj-img { width: 100%; aspect-ratio: 2/3; object-fit: cover; display: block; transition: transform 0.7s cubic-bezier(0.25,0.46,0.45,0.94); }
+    .proj:hover .proj-img { transform: scale(1.06); }
+    .proj-overlay { position: absolute; inset: 0; background: rgba(13,13,13,0); transition: background 0.4s; display: flex; flex-direction: column; justify-content: flex-end; padding: 2rem; }
+    .proj:hover .proj-overlay { background: rgba(9,15,26,0.8); box-shadow: inset 0 0 60px rgba(45,111,187,0.18); }
+    .proj-info { transform: translateY(20px); opacity: 0; transition: all 0.4s; }
+    .proj:hover .proj-info { transform: translateY(0); opacity: 1; }
+    .proj-cat { font-family: 'DM Mono', monospace; font-size: 0.62rem; letter-spacing: 2px; text-transform: uppercase; color: var(--warm); margin-bottom: 0.4rem; }
+    .proj-title { font-size: 1.6rem; font-weight: 300; color: var(--paper); letter-spacing: -0.3px; }
+    .proj-num { font-family: 'DM Mono', monospace; font-size: 0.65rem; color: var(--muted); padding: 0.75rem 1rem; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(45,111,187,0.15); }
+    .proj-play-hint { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.75rem; font-family: 'DM Mono', monospace; font-size: 0.62rem; letter-spacing: 2px; color: var(--warm); text-transform: uppercase; }
+    .play-icon { width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--warm); display: grid; place-items: center; font-size: 0.6rem; }
+    /* REVIEW BUTTON */
+    .proj-actions { display: flex; gap: 0.5rem; margin-top: 0.75rem; }
+    .proj-review-btn { font-family: 'DM Mono', monospace; font-size: 0.58rem; letter-spacing: 1.5px; text-transform: uppercase; background: rgba(45,111,187,0.15); border: 1px solid rgba(93,180,216,0.4); color: var(--warm); padding: 4px 10px; cursor: none; transition: background 0.2s; }
+    .proj-review-btn:hover { background: rgba(45,111,187,0.35); }
+    /* SERVICES */
+    #services { background: var(--ink); color: var(--paper); }
+    #services .section-tag { color: var(--warm); }
+    #services .section-tag::before { background: var(--warm); }
+    .services-header { margin-bottom: 5rem; }
+    .services-headline { font-size: clamp(2.5rem,4.5vw,5rem); font-weight: 300; line-height: 1.05; letter-spacing: -1px; max-width: 700px; }
+    .services-headline em { font-style: italic; color: var(--warm); }
+    .services-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 1px solid rgba(255,255,255,0.08); }
+    .service-item { padding: 3rem 2.5rem 3rem 0; border-right: 1px solid rgba(255,255,255,0.08); transition: background 0.3s, border-left-width 0.3s, padding-left 0.3s; position: relative; border-left: 0px solid var(--copper); }
+    .service-item:last-child { border-right: none; }
+    .service-item:hover { background: rgba(45,111,187,0.08) !important; border-left-width: 3px; padding-left: calc(2.5rem - 3px); }
+    .service-num { font-family: 'DM Mono', monospace; font-size: 0.62rem; letter-spacing: 2px; color: var(--warm); margin-bottom: 2rem; }
+    .service-name { font-size: 1.8rem; font-weight: 300; line-height: 1.2; letter-spacing: -0.3px; margin-bottom: 1.5rem; }
+    .service-desc { font-size: 0.9rem; line-height: 1.8; color: rgba(245,242,236,0.5); font-weight: 300; }
+    .service-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 2rem; }
+    .s-tag { font-family: 'DM Mono', monospace; font-size: 0.58rem; letter-spacing: 1.5px; text-transform: uppercase; padding: 4px 10px; border: 1px solid rgba(45,111,187,0.35); color: var(--warm); }
+    /* TESTIMONIAL */
+    .testimonial-section { background: var(--cream); padding: 7rem 3rem; text-align: center; border-top: 3px solid var(--copper); }
+    .testimonial-quote { font-size: clamp(1.5rem,3vw,2.8rem); font-weight: 300; font-style: italic; line-height: 1.4; max-width: 850px; margin: 0 auto 2.5rem; letter-spacing: -0.3px; color: var(--text); }
+    .testimonial-attr { font-family: 'DM Mono', monospace; font-size: 0.7rem; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+    /* CONTACT */
+    #contact { background: var(--ink); color: var(--paper); padding: 8rem 3rem; text-align: center; }
+    .contact-headline { font-size: clamp(3rem,7vw,8rem); font-weight: 300; line-height: 0.9; letter-spacing: -2px; margin-bottom: 1.5rem; }
+    .contact-headline em { font-style: italic; color: var(--copper); }
+    .contact-sub { font-size: 1.1rem; font-weight: 300; color: rgba(240,244,250,0.5); margin-bottom: 3rem; max-width: 450px; margin-left: auto; margin-right: auto; line-height: 1.7; }
+    .contact-links { margin-bottom: 2.5rem; }
+    .contact-email { display: inline-block; font-size: clamp(1rem,2vw,1.6rem); font-weight: 300; color: var(--paper); text-decoration: none; border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 0.3rem; transition: color 0.25s, border-color 0.25s; }
+    .contact-email:hover { color: var(--warm); border-color: var(--warm); }
+    /* FOOTER */
+    footer { background: var(--ink); color: rgba(240,244,250,0.3); padding: 2.5rem 3rem; border-top: 1px solid rgba(45,111,187,0.2); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+    .footer-copy { font-family: 'DM Mono', monospace; font-size: 0.65rem; letter-spacing: 1.5px; }
+    .footer-links { display: flex; gap: 2rem; list-style: none; }
+    .footer-links a { font-family: 'DM Mono', monospace; font-size: 0.65rem; letter-spacing: 1.5px; color: rgba(240,244,250,0.3); text-decoration: none; text-transform: uppercase; transition: color 0.2s; }
+    .footer-links a:hover { color: var(--warm); }
+    /* REVEAL */
+    .reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.8s ease, transform 0.8s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    /* ANIMATIONS */
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes modalReveal { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ═══════════════════════════════
+       LOGIN MODAL
+    ═══════════════════════════════ */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(13,13,13,0.85); backdrop-filter: blur(8px); z-index: 1000; display: none; place-items: center; }
+    .modal-overlay.open { display: grid; }
+    .login-modal { background: var(--cream); width: 90%; max-width: 460px; padding: 3.5rem; position: relative; animation: modalReveal 0.45s cubic-bezier(0.25,0.46,0.45,0.94); }
+    .login-modal::before, .login-modal::after { content: ''; position: absolute; width: 20px; height: 20px; border-color: var(--copper); border-style: solid; }
+    .login-modal::before { top: 0.75rem; left: 0.75rem; border-width: 1px 0 0 1px; }
+    .login-modal::after { bottom: 0.75rem; right: 0.75rem; border-width: 0 1px 1px 0; }
+    .modal-close { position: absolute; top: 1.25rem; right: 1.25rem; background: none; border: none; font-size: 1rem; color: var(--muted); cursor: none; transition: color 0.2s; line-height: 1; }
+    .modal-close:hover { color: var(--rust); }
+    .modal-logo { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 2.5rem; }
+    .modal-logo-text { font-family: 'Bebas Neue', sans-serif; font-size: 1.1rem; letter-spacing: 3px; color: var(--ink); }
+    .modal-headline { font-size: 2.4rem; font-weight: 300; letter-spacing: -0.5px; margin-bottom: 0.5rem; }
+    .modal-sub { font-size: 0.9rem; color: var(--muted); font-weight: 300; margin-bottom: 2.5rem; line-height: 1.6; }
+    .form-field { margin-bottom: 1.25rem; }
+    .form-label { display: block; font-family: 'DM Mono', monospace; font-size: 0.62rem; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 0.5rem; }
+    .form-input { width: 100%; background: none; border: none; border-bottom: 1px solid rgba(0,0,0,0.15); padding: 0.6rem 0; font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; color: var(--text); outline: none; transition: border-color 0.25s; }
+    .form-input:focus { border-color: var(--copper) !important; }
+    .form-input::placeholder { color: rgba(122,114,104,0.5); }
+    .form-options { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+    .check-wrap { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: var(--muted); cursor: none; }
+    .check-wrap input { accent-color: var(--copper); }
+    .forgot-link { font-family: 'DM Mono', monospace; font-size: 0.62rem; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+    .forgot-link:hover { color: var(--copper); }
+    .btn-submit { width: 100%; background: var(--copper); color: var(--paper); border: none; padding: 1.1rem; font-family: 'DM Mono', monospace; font-size: 0.72rem; letter-spacing: 3px; text-transform: uppercase; cursor: none; transition: background 0.25s; margin-bottom: 1.5rem; }
+    .btn-submit:hover { background: var(--rust); }
+    .modal-divider { text-align: center; position: relative; margin-bottom: 1.5rem; }
+    .modal-divider::before { content: ''; position: absolute; top: 50%; left: 0; right: 0; height: 1px; background: rgba(0,0,0,0.08); }
+    .modal-divider span { position: relative; background: var(--cream); padding: 0 1rem; font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 2px; color: var(--muted); }
+    .register-link { text-align: center; font-size: 0.85rem; color: var(--muted); font-weight: 300; }
+    .register-link a { color: var(--copper); text-decoration: none; font-style: italic; cursor: none; }
+    .login-success { display: none; text-align: center; padding: 2rem 0; }
+    .login-success.show { display: block; }
+    #loginForm.hide { display: none; }
+    .success-icon { font-size: 3rem; margin-bottom: 1rem; }
+    .success-name { font-size: 2rem; font-weight: 300; letter-spacing: -0.3px; margin-bottom: 0.5rem; }
+    .success-msg { font-size: 0.9rem; color: var(--muted); font-weight: 300; line-height: 1.6; }
+    .error-box { background: #eff5ff; border-left: 3px solid var(--copper); padding: 0.75rem 1rem; margin-bottom: 1.25rem; font-size: 0.85rem; color: #1a3f72; font-weight: 300; display: none; }
+    .error-box.show { display: block; }
+
+    /* ═══════════════════════════════
+       VIDEO MODAL
+    ═══════════════════════════════ */
+    .video-modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.92); z-index: 9500; align-items: flex-start; justify-content: center; padding: 2rem; overflow-y: auto; }
+    .video-modal-overlay.open { display: flex; }
+    .video-modal-inner { position: relative; width: 100%; max-width: 960px; margin: auto; }
+    .video-modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+    .video-modal-title { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; font-weight: 300; color: var(--paper); letter-spacing: -0.3px; }
+    .video-modal-cat { font-family: 'DM Mono', monospace; font-size: 0.62rem; letter-spacing: 2px; text-transform: uppercase; color: var(--warm); margin-bottom: 0.3rem; }
+    .video-modal-close { background: none; border: 1px solid rgba(255,255,255,0.2); color: var(--paper); width: 38px; height: 38px; display: grid; place-items: center; font-size: 1rem; cursor: none; transition: background 0.2s, border-color 0.2s; flex-shrink: 0; }
+    .video-modal-close:hover { background: var(--copper); border-color: var(--copper); }
+    .video-frame-wrap { position: relative; width: 100%; aspect-ratio: 16/9; background: #000; }
+    .video-frame-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: none; }
+
+    /* ═══════════════════════════════
+       COMMENTS & RATING SECTION
+    ═══════════════════════════════ */
+    .comments-section {
+      background: var(--cream);
+      padding: 2rem;
+      margin-top: 1rem;
+      border-radius: 4px;
+    }
+    .avg-rating-wrap {
+      display: flex; align-items: center; gap: 1rem;
+      margin-bottom: 2rem; padding-bottom: 1.5rem;
+      border-bottom: 1px solid rgba(45,111,187,0.15);
+    }
+    .avg-score { font-size: 2.5rem; font-weight: 300; color: var(--copper); line-height: 1; }
+    .avg-score small { font-size: 1rem; color: var(--muted); }
+    .avg-label { font-family: 'DM Mono', monospace; font-size: 0.65rem; letter-spacing: 1.5px; color: var(--muted); margin-top: 0.3rem; }
+    .stars { display: flex; gap: 3px; }
+    .star { font-size: 20px; color: #ddd; transition: color 0.2s; }
+    .star.filled { color: var(--copper); }
+    .star.interactive { cursor: none; font-size: 26px; }
+    /* COMMENT FORM */
+    .comment-form { background: white; padding: 1.5rem; border-radius: 4px; margin-bottom: 2rem; border: 1px solid #e0e0e0; }
+    .comment-form h4 { font-size: 1rem; font-weight: 600; color: var(--ink); margin-bottom: 1rem; }
+    .comment-form label { display: block; font-family: 'DM Mono', monospace; font-size: 0.62rem; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 0.5rem; }
+    .comment-form textarea { width: 100%; padding: 0.75rem; border-radius: 4px; border: 1px solid #ddd; font-family: 'Cormorant Garamond', serif; font-size: 0.95rem; resize: vertical; min-height: 80px; outline: none; transition: border-color 0.2s; }
+    .comment-form textarea:focus { border-color: var(--copper); }
+    .comment-rating-row { margin-bottom: 1rem; }
+    .btn-comment { background: var(--copper); color: white; border: none; padding: 0.75rem 1.5rem; cursor: none; font-family: 'DM Mono', monospace; font-size: 0.72rem; letter-spacing: 2px; text-transform: uppercase; transition: background 0.2s; }
+    .btn-comment:hover { background: var(--rust); }
+    .login-prompt { background: #f5f5f5; padding: 1.5rem; border-radius: 4px; margin-bottom: 2rem; text-align: center; color: var(--muted); font-size: 0.95rem; }
+    .login-prompt a { color: var(--copper); text-decoration: none; font-style: italic; cursor: none; }
+    .comment-error { background: #ffe5e5; color: #c33; padding: 0.75rem; border-radius: 4px; margin-bottom: 1rem; font-size: 0.9rem; display: none; }
+    .comment-error.show { display: block; }
+    /* COMMENTS LIST */
+    .comments-list h4 { font-size: 1rem; font-weight: 600; color: var(--ink); margin-bottom: 1rem; }
+    .comment-card { background: white; padding: 1rem 1.25rem; border-radius: 4px; border: 1px solid #e0e0e0; margin-bottom: 1rem; }
+    .comment-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem; }
+    .comment-author { font-weight: 600; color: var(--ink); font-size: 0.95rem; }
+    .comment-date { font-family: 'DM Mono', monospace; font-size: 0.7rem; color: var(--muted); margin-top: 0.2rem; }
+    .comment-body { font-size: 0.9rem; line-height: 1.6; color: var(--text); margin-bottom: 0.75rem; }
+    /* REPLIES */
+    .comment-actions { display: flex; gap: 0.75rem; margin-top: 0.5rem; }
+    .btn-reply { background: none; border: none; font-family: 'DM Mono', monospace; font-size: 0.62rem; letter-spacing: 1.5px; color: var(--copper); text-transform: uppercase; cursor: none; padding: 0; transition: color 0.2s; }
+    .btn-reply:hover { color: var(--rust); }
+    .replies-container { margin-top: 0.75rem; padding-left: 1.5rem; border-left: 2px solid rgba(45,111,187,0.2); }
+    .reply-card { background: var(--cream); padding: 0.75rem 1rem; border-radius: 4px; margin-bottom: 0.5rem; border: 1px solid rgba(45,111,187,0.1); }
+    .reply-author { font-weight: 600; color: var(--ink); font-size: 0.85rem; }
+    .reply-at { color: var(--copper); font-style: italic; }
+    .reply-date { font-family: 'DM Mono', monospace; font-size: 0.65rem; color: var(--muted); margin-top: 0.15rem; }
+    .reply-body { font-size: 0.85rem; line-height: 1.6; color: var(--text); margin-top: 0.4rem; }
+    /* INLINE REPLY FORM */
+    .reply-form { margin-top: 0.75rem; padding: 0.75rem; background: #f0f4fa; border-radius: 4px; display: none; }
+    .reply-form.open { display: block; }
+    .reply-form textarea { width: 100%; padding: 0.5rem 0.75rem; border: 1px solid #ddd; border-radius: 4px; font-family: 'Cormorant Garamond', serif; font-size: 0.9rem; resize: none; min-height: 60px; outline: none; }
+    .reply-form textarea:focus { border-color: var(--copper); }
+    .reply-form-actions { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
+    .btn-reply-send { background: var(--copper); color: white; border: none; padding: 0.45rem 1rem; cursor: none; font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 1.5px; text-transform: uppercase; transition: background 0.2s; }
+    .btn-reply-send:hover { background: var(--rust); }
+    .btn-reply-cancel { background: none; border: 1px solid rgba(0,0,0,0.15); color: var(--muted); padding: 0.45rem 0.8rem; cursor: none; font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 1.5px; text-transform: uppercase; transition: border-color 0.2s; }
+    .btn-reply-cancel:hover { border-color: var(--muted); }
+    .no-comments { text-align: center; color: var(--muted); font-style: italic; padding: 1.5rem 0; font-size: 0.95rem; }
+
+    /* RESPONSIVE */
+    @media (max-width: 900px) {
+      nav { padding: 1.25rem 1.5rem; }
+      .nav-links { display: none; }
+      #hero { padding: 0 1.5rem 2rem; }
+      .portfolio-grid { grid-template-columns: repeat(2, 1fr); }
+      .services-grid { grid-template-columns: 1fr; }
+      .service-item { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.08); padding: 2.5rem 0; }
+      section { padding: 5rem 1.5rem; }
+      #contact { padding: 6rem 1.5rem; }
+      footer { padding: 2rem 1.5rem; }
+      .login-modal { padding: 2.5rem 2rem; }
+      .video-modal-overlay { padding: 1rem; }
+    }
+    @media (max-width: 500px) {
+      .portfolio-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<nav>
+  <a href="#" class="nav-logo" onclick="scrollToTop(event)">
+    <svg class="logo-mark" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="2" y="2" width="40" height="40" stroke="#090f1a" stroke-width="1"/>
+      <line x1="2" y1="2" x2="9" y2="2" stroke="#2d6fbb" stroke-width="1.5"/>
+      <line x1="2" y1="2" x2="2" y2="9" stroke="#2d6fbb" stroke-width="1.5"/>
+      <line x1="42" y1="35" x2="42" y2="42" stroke="#2d6fbb" stroke-width="1.5"/>
+      <line x1="35" y1="42" x2="42" y2="42" stroke="#2d6fbb" stroke-width="1.5"/>
+      <path d="M10 16 Q10 11 15 11 L22 11 Q27 11 27 16 Q27 21 22 22 L17 22 Q10 23 10 28 Q10 33 17 33 L28 33" stroke="#090f1a" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+      <path d="M30 11 L30 33 L38 33" stroke="#2d6fbb" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div class="logo-wordmark">
+      <span class="logo-main">SUDUT LAYAR</span>
+      <span class="logo-sub">Creative Studio</span>
+    </div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#work" onclick="navTo(event,'work')">Trailer</a></li>
+    <li><a href="#services" onclick="navTo(event,'services')">Edukasi</a></li>
+    <li><a href="#contact" onclick="navTo(event,'contact')">Kontak</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="user-indicator" id="userIndicator">
+      <span class="user-dot"></span>
+      <span id="userIndicatorName"></span>
+    </div>
+    <button class="btn-login" id="navLoginBtn" onclick="handleAuthClick()">Masuk</button>
+  </div>
+</nav>
+
+<section id="hero">
+  <div class="hero-bg-text">SUDUT<br/>LAYAR</div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">Sudut Layar ·</div>
+    <h1 class="hero-headline">Film sebagai<br/>media <em>belajar</em><br/>yang <em>bermakna</em></h1>
+  </div>
+  <div class="hero-foot">
+    <p class="hero-desc">The Cinema Edu adalah platform edukasi berbasis film yang menghadirkan trailer, sinopsis, dan nilai pembelajaran dalam satu ruang digital yang terkurasi dan mudah diakses oleh semua kalangan.</p>
+    <a href="#work" class="hero-cta" onclick="navTo(event,'work')">Lihat trailer<span class="cta-arrow">↓</span></a>
+  </div>
+</section>
+
+<div class="marquee-band">
+  <div class="marquee-track">
+    <span class="marquee-item">Selisih<span class="marquee-dot"></span></span>
+    <span class="marquee-item">FRI3ND<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Jemput Bahagia<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Dear Nathan<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Titik Balik<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Si Guntur<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Selisih<span class="marquee-dot"></span></span>
+    <span class="marquee-item">FRI3ND<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Jemput Bahagia<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Dear Nathan<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Titik Balik<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Si Guntur<span class="marquee-dot"></span></span>
+  </div>
+</div>
+
+<section id="work">
+  <div class="work-header reveal">
+    <div>
+      <div class="section-tag">Karya P5 SMKN 1 Cikarang Selatan <span>/ 2024–2025</span></div>
+      <h2 class="work-headline">Proyek yang<br/><em>kami Tampilkan</em></h2>
+    </div>
+    <a href="#" class="view-all" onclick="navTo(event,'work')">Semua Proyek →</a>
+  </div>
+  <div class="portfolio-grid reveal" id="portfolioGrid"></div>
+</section>
+
+<section id="services">
+  <div class="services-header reveal">
+    <div>
+      <div class="section-tag">berikut ini edukasi</div>
+      <h2 class="services-headline">Edukasi<br/>Dalam <em>Setiap</em><br/>Tayangan</h2>
+    </div>
+  </div>
+  <div class="services-grid reveal" id="servicesGrid"></div>
+</section>
+
+<div class="testimonial-section">
+  <div class="reveal">
+    <blockquote class="testimonial-quote">"Sudut Layar tidak hanya mendesain — mereka mendengarkan, memahami, dan menghasilkan karya yang jauh melampaui ekspektasi kami."</blockquote>
+    <div class="testimonial-attr"></div>
+  </div>
+</div>
+
+<section id="contact">
+  <div class="reveal">
+    <h2 class="contact-headline">Mari kita<br/><em>bercerita</em></h2>
+    <p class="contact-sub">Punya proyek film yang ingin diwujudkan? Kami selalu terbuka untuk kolaborasi yang bermakna.</p>
+    <div class="contact-links">
+      <a href="mailto:sudutlayar@smkn1cisel.sch.id" class="contact-email">sudutlayar@smkn1cisel.sch.id</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-copy">© 2025 Sudut Layar. Dibuat dengan penuh niat.</div>
+  <ul class="footer-links">
+    <li><a href="#" onclick="openLoginModal(event)">Masuk</a></li>
+  </ul>
+</footer>
+
+<div class="modal-overlay" id="loginModal">
+  <div class="login-modal" id="loginModalBox">
+    <button class="modal-close" onclick="closeLoginModal()">✕</button>
+    <div id="loginForm">
+      <div class="modal-logo">
+        <svg width="28" height="28" viewBox="0 0 44 44" fill="none">
+          <rect x="2" y="2" width="40" height="40" stroke="#090f1a" stroke-width="1"/>
+          <line x1="2" y1="2" x2="9" y2="2" stroke="#2d6fbb" stroke-width="1.5"/>
+          <line x1="2" y1="2" x2="2" y2="9" stroke="#2d6fbb" stroke-width="1.5"/>
+          <line x1="42" y1="35" x2="42" y2="42" stroke="#2d6fbb" stroke-width="1.5"/>
+          <line x1="35" y1="42" x2="42" y2="42" stroke="#2d6fbb" stroke-width="1.5"/>
+          <path d="M10 16 Q10 11 15 11 L22 11 Q27 11 27 16 Q27 21 22 22 L17 22 Q10 23 10 28 Q10 33 17 33 L28 33" stroke="#090f1a" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+          <path d="M30 11 L30 33 L38 33" stroke="#2d6fbb" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="modal-logo-text">SUDUT LAYAR</span>
+      </div>
+      <div id="loginModeHeadline">
+        <h2 class="modal-headline">Selamat<br/>Datang Kembali</h2>
+        <p class="modal-sub">Masuk ke portal klien untuk mengakses proyek dan aset Anda.</p>
+      </div>
+      <div id="registerModeHeadline" style="display:none">
+        <h2 class="modal-headline">Buat<br/>Akun Baru</h2>
+        <p class="modal-sub">Daftar untuk mengakses portal Sudut Layar.</p>
+      </div>
+      <div class="error-box" id="loginError"></div>
+      <div class="form-field" id="fieldFullName" style="display:none">
+        <label class="form-label">Nama Lengkap</label>
+        <input class="form-input" type="text" id="inputFullName" placeholder="Nama Anda" />
+      </div>
+      <div class="form-field">
+        <label class="form-label">Alamat Email</label>
+        <input class="form-input" type="email" id="inputEmail" placeholder="nama@gmail.com" />
+      </div>
+      <div class="form-field">
+        <label class="form-label">Kata Sandi</label>
+        <input class="form-input" type="password" id="inputPassword" placeholder="••••••••" />
+      </div>
+      <div class="form-field" id="fieldConfirmPass" style="display:none">
+        <label class="form-label">Konfirmasi Kata Sandi</label>
+        <input class="form-input" type="password" id="inputConfirmPass" placeholder="••••••••" />
+      </div>
+      <div class="form-options" id="loginOptions">
+        <label class="check-wrap"><input type="checkbox" id="rememberMe" /> Ingat saya</label>
+        <a href="#" class="forgot-link" onclick="return false">Lupa kata sandi?</a>
+      </div>
+      <button class="btn-submit" id="btnSubmitAuth" onclick="handleSubmitAuth()">Masuk ke Studio</button>
+      <div class="modal-divider"><span>atau</span></div>
+      <p class="register-link" id="switchToRegister">Belum punya akun? <a href="#" onclick="switchAuthMode('register');return false">Daftar sebagai klien</a></p>
+      <p class="register-link" id="switchToLogin" style="display:none">Sudah punya akun? <a href="#" onclick="switchAuthMode('login');return false">Masuk di sini</a></p>
+    </div>
+    <div class="login-success" id="loginSuccess">
+      <div class="success-icon">✦</div>
+      <div class="success-name" id="successName"></div>
+      <p class="success-msg" id="successMsg">Anda berhasil masuk ke portal Sudut Layar.<br/>Silakan eksplorasi proyek Anda.</p>
+      <br/><button class="btn-submit" style="margin-top:1.5rem" onclick="closeLoginModal()">Lanjutkan →</button>
+    </div>
+  </div>
+</div>
+
+<div class="video-modal-overlay" id="videoModal">
+  <div class="video-modal-inner">
+    <div class="video-modal-header">
+      <div>
+        <div class="video-modal-cat" id="vCat"></div>
+        <div class="video-modal-title" id="vTitle"></div>
+      </div>
+      <button class="video-modal-close" onclick="closeVideoModal()">✕</button>
+    </div>
+    <div class="video-frame-wrap">
+      <iframe id="videoFrame" src="" allowfullscreen allow="autoplay; encrypted-media"></iframe>
+    </div>
+    <div class="comments-section" id="commentsSection">
+      <div class="avg-rating-wrap" id="avgRatingWrap" style="display:none">
+        <div>
+          <div class="avg-score"><span id="avgScore">0</span><small> / 5.0</small></div>
+          <div class="avg-label" id="avgLabel">0 ulasan</div>
+        </div>
+        <div class="stars" id="avgStars"></div>
+      </div>
+      <div id="commentFormArea"></div>
+      <div class="comments-list" id="commentsList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════
+//  DATA
+// ═══════════════════════════════════════════════════
+const PROJECTS = [
+  { id:'1', category:'Karya 12 TJKT B', title:'Si Guntur', number:'01', year:'2024',
+    image:'https://drive.google.com/thumbnail?id=1xOoK7DvOsSA89t415je4wq9hDcqXSjTZ&sz=w800',
+    googleDriveId:'1x5VdCek3ITHY2po1hxGpDcf2w0U7Q6Zj' },
+  { id:'2', category:'Karya 12 TP C', title:'Titik Balik', number:'02', year:'2024',
+    image:'https://drive.google.com/thumbnail?id=1xAn_8V3ysBt-wwAeBC43T3VyUPhF_4nE&sz=w800',
+    googleDriveId:'1tRojpaKe_i7thqmTP1ezIFQq8ec1EXSC' },
+  { id:'3', category:'Karya 12 TC B', title:'Selisih', number:'03', year:'2024',
+    image:'https://drive.google.com/thumbnail?id=1xV2S8BJaR0D3qb5ra32wbKMmmOWS_xqg&sz=w800',
+    googleDriveId:'1sWKtOPDAnsEu4Kx-6KW3qG1VGK21wkPq' },
+  { id:'4', category:'Karya Anak Bangsa', title:'Jemput Bahagia', number:'04', year:'2024',
+    image:'https://drive.google.com/thumbnail?id=1zSvPx_6L7cvu0eyY2RQIuOsng1rCGcNs',
+    googleDriveId:'1zXiuaRvCDL73ssTAeHL3bPqWMaEBrw_Z' },
+  { id:'5', category:'Karya Rapi Film', title:'Dear Nathan', number:'05', year:'2024',
+    image:'https://drive.google.com/thumbnail?id=1sBcnq6I6WEsNlfeoX8t5gSuiqVB-9oZt&sz=w800',
+    googleDriveId:'1sBcnq6I6WEsNlfeoX8t5gSuiqVB-9oZt',
+    isDriveFolder: true },
+  { id:'6', category:'Karya Anak Bangsa', title:'FRI3ND', number:'06', year:'2024',
+    image:'https://drive.google.com/thumbnail?id=1zA71fVk5IfhfIVhfilmTk_H8buedpgzb',
+    googleDriveId:'1z_2FisbJffRr2lMc3wSTl3fPtwd2JiyG' },
+];
+
+const SERVICES_DATA = [
+  { number:'01', title:'Si Guntur', content:['PEMBUATAN PROPERTI FILM :','1. Bayi: boneka bayi realistis sebagai properti film','2. Pistol: pistol mainan yang tidak berbahaya','PENEMPATAN SOUND EFEK :','Musik menegangkan pada adegan melahirkan dan penangkapan tersangka.','PENYELESAIAN MASALAH :','Menerima dan memaafkan semua kesalahan yang dilakukan oleh pemeran ayah.','PESAN MORAL :','Jangan pernah menganggap seseorang lemah tanpa mengenalnya lebih jauh, serta percayalah pada diri sendiri.'] },
+  { number:'02', title:'Selisih', content:['PEMBUATAN PROPERTI FILM :','1. Luka & memar: riasan wajah aman','2. Darah: pewarna makanan / perma blood','3. Pisau: pisau mainan','4. Pistol: replika tidak berbahaya','5. Borgol: replika borgol','PENEMPATAN SOUND EFEK :','Sound aksi pada perkelahian & sound menegangkan saat introgasi.','PENYELESAIAN MASALAH :','Kedua kelompok menyesali perbuatan dan memutuskan berdamai.','PESAN MORAL :','Kekerasan hanya memberi solusi instan namun menimbulkan konsekuensi negatif jangka panjang.'] },
+  { number:'03', title:'Titik Balik', content:['PENEMPATAN SOUND EFEK :','Sound menegangkan untuk membuat penonton penasaran.','PENYELESAIAN MASALAH :','Menyelesaikan masalah dengan kepala dingin tanpa merugikan orang lain.','PESAN MORAL :','Anak yang terbawa pergaulan bebas dapat berubah demi masa depan yang lebih baik.'] },
+  { number:'04', title:'Jemput Bahagia', content:['PEMBUATAN PROPERTI FILM :','1. Darah: saus tomat / pewarna aman','2. Perban dan kain pembalut luka','3. Botol obat berisi air/sirup aman','4. Tisu mengelap darah mimisan','5. Hadiah kecil dari ayah untuk anak','PENEMPATAN SOUND EFEK :','Bel sekolah, suara kendaraan, alarm HP, langkah kaki, musik sedih & lembut.','PENYELESAIAN MASALAH :','Dukungan keluarga, rasa syukur, dan perubahan pola pikir sebagai solusi.','PESAN MORAL :','Kebahagiaan sejati dari menghargai cinta keluarga dan bersyukur atas hal kecil.'] },
+  { number:'05', title:'Dear Nathan', content:['PEMBUATAN PROPERTI FILM :','1. Surat catatan kecil dari Nathan untuk Salma','2. Coklat, hadiah kecil, dan bunga sebagai simbol hubungan','PENEMPATAN SOUND EFEK :','Sound romantis lembut, dramatis, dan ceria di berbagai adegan.','PENYELESAIAN MASALAH :','1. Komunikasi terbuka menyelesaikan konflik remaja','2. Pengertian dan kompromi mempererat hubungan','3. Dukungan orang terdekat membangun kembali kepercayaan','PESAN MORAL :','Hubungan sehat dibangun lewat komunikasi, toleransi, dan rasa hormat terhadap perbedaan.'] },
+  { number:'06', title:'Fri3nd', content:['PEMBUATAN PROPERTI FILM :','1. Kaleng makanan menunjukkan ketergantungan karakter','2. Lampu temaram menciptakan suasana klaustrofobia','3. Headphone besar sebagai simbol isolasi diri','PENGGUNAAN SOUND EFEK :','Diegetic Sound: dengungan lampu neon konstan. Non-Diegetic: musik latar minimalis mencekam.','PENYELESAIAN MASALAH :','1. AI sebagai teman melawan kesepian','2. Kepercayaan melampaui kode pemrograman','3. Penerimaan takdir sebagai penyelesaian rasa takut','PESAN MORAL :','Koneksi antarmahluk adalah kebutuhan dasar yang lebih penting dari sekadar bertahan fisik.'] },
+];
+
+const DEMO_USERS = [
+  { email:'klien@gmail.com', pass:'studio2025', name:'Portal Klien' },
+  { email:'admin@gmail.com', pass:'admin123', name:'Admin Studio' },
+  { email:'demo@gmail.com', pass:'demo', name:'Demo User' },
+];
+
+// ═══════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════
+let currentUser = null;
+let currentFilmKey = '';
+let currentFilmTitle = '';
+let authMode = 'login';
+let hoverRatingVal = 0;
+let selectedRating = 5;
+
+// ═══════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  initCursor();
+  initReveal();
+  renderPortfolioGrid();
+  renderServicesGrid();
+
+  // Load saved user
+  const saved = localStorage.getItem('sudutLayarCurrentUser');
+  if (saved) { try { loginUser(JSON.parse(saved), false); } catch(e){} }
+
+  // ESC key
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      closeVideoModal();
+      closeLoginModal();
+    }
+  });
+});
+
+// ═══════════════════════════════════════════════════
+//  CURSOR
+// ═══════════════════════════════════════════════════
+function initCursor() {
+  const c = document.getElementById('cursor');
+  const r = document.getElementById('cursorRing');
+  document.addEventListener('mousemove', e => {
+    c.style.left = e.clientX + 'px';
+    c.style.top = e.clientY + 'px';
+    r.style.left = e.clientX + 'px';
+    r.style.top = e.clientY + 'px';
+  });
+}
+
+// ═══════════════════════════════════════════════════
+//  SCROLL REVEAL
+// ═══════════════════════════════════════════════════
+function initReveal() {
+  const els = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
+  }, { threshold: 0.1 });
+  els.forEach(el => obs.observe(el));
+}
+
+// ═══════════════════════════════════════════════════
+//  NAV HELPERS
+// ═══════════════════════════════════════════════════
+function navTo(e, id) { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior:'smooth' }); }
+function scrollToTop(e) { e.preventDefault(); window.scrollTo({ top:0, behavior:'smooth' }); }
+
+// ═══════════════════════════════════════════════════
+//  RENDER PORTFOLIO GRID
+// ═══════════════════════════════════════════════════
+function renderPortfolioGrid() {
+  const grid = document.getElementById('portfolioGrid');
+  grid.innerHTML = PROJECTS.map(p => `
+    <div class="proj" onclick="openVideoModal('${p.id}')">
+      <img class="proj-img" src="${p.image}" alt="${p.title}" onerror="this.style.display='none'" />
+      <div class="proj-overlay">
+        <div class="proj-info">
+          <div class="proj-cat">${p.category}</div>
+          <div class="proj-title">${p.title}</div>
+          <div class="proj-actions">
+            <div class="proj-play-hint"><span class="play-icon">▶</span> Tonton</div>
+            <button class="proj-review-btn" onclick="event.stopPropagation();openReviewModal('${p.id}')">★ Ulasan</button>
+          </div>
+        </div>
+      </div>
+      <div class="proj-num">
+        <span style="font-family:'DM Mono',monospace;font-size:0.62rem;color:var(--muted)">${p.number}</span>
+        <span style="font-family:'DM Mono',monospace;font-size:0.62rem;color:var(--muted)">${p.year}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ═══════════════════════════════════════════════════
+//  RENDER SERVICES
+// ═══════════════════════════════════════════════════
+function renderServicesGrid() {
+  const grid = document.getElementById('servicesGrid');
+  grid.innerHTML = SERVICES_DATA.map(s => `
+    <div class="service-item">
+      <div class="service-num">${s.number}</div>
+      <div class="service-name">${s.title}</div>
+      ${s.content.map(line => `<p class="service-desc">${line}</p>`).join('')}
+      <div class="service-tags"><span class="s-tag">Rating</span></div>
+    </div>
+  `).join('');
+}
+
+// ═══════════════════════════════════════════════════
+//  VIDEO MODAL
+// ═══════════════════════════════════════════════════
+function openVideoModal(projectId) {
+  const p = PROJECTS.find(x => x.id === projectId);
+  if (!p) return;
+
+  document.getElementById('vCat').textContent = p.category;
+  document.getElementById('vTitle').textContent = p.title;
+
+  // Dear Nathan: use folder viewer; others: file preview
+  let src;
+  if (p.isDriveFolder) {
+    src = `https://drive.google.com/embeddedfolderview?id=${p.googleDriveId}#list`;
+    // Attempt direct embed of first video; fallback to folder
+    src = `https://drive.google.com/file/d/${p.googleDriveId}/preview`;
+  } else {
+    src = `https://drive.google.com/file/d/${p.googleDriveId}/preview`;
+  }
+  document.getElementById('videoFrame').src = src;
+
+  currentFilmKey = 'film_' + p.title.toLowerCase().replace(/\s+/g,'_');
+  currentFilmTitle = p.title;
+
+  renderCommentsSection();
+
+  const overlay = document.getElementById('videoModal');
+  overlay.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function openReviewModal(projectId) {
+  openVideoModal(projectId);
+  // Scroll to comments
+  setTimeout(() => {
+    document.getElementById('commentsSection')?.scrollIntoView({ behavior:'smooth' });
+  }, 400);
+}
+
+function closeVideoModal() {
+  document.getElementById('videoModal').classList.remove('open');
+  document.getElementById('videoFrame').src = '';
+  document.body.style.overflow = '';
+}
+
+document.getElementById('videoModal').addEventListener('click', e => {
+  if (e.target === document.getElementById('videoModal')) closeVideoModal();
+});
+
+// ═══════════════════════════════════════════════════
+//  COMMENTS & RATINGS
+// ═══════════════════════════════════════════════════
+function getFilmData() {
+  try { return JSON.parse(localStorage.getItem(currentFilmKey)) || { ratings:[], comments:[] }; }
+  catch(e) { return { ratings:[], comments:[] }; }
+}
+function saveFilmData(data) { localStorage.setItem(currentFilmKey, JSON.stringify(data)); }
+
+function getAvgRating(data) {
+  if (!data.ratings || data.ratings.length === 0) return 0;
+  return data.ratings.reduce((a,b)=>a+b,0) / data.ratings.length;
+}
+
+function renderStars(value, container, interactive, ratingId) {
+  let html = '';
+  for (let i=1; i<=5; i++) {
+    const filled = i <= value ? ' filled' : '';
+    if (interactive) {
+      html += `<span class="star interactive${filled}" 
+        onmouseenter="hoverStar(${i},'${ratingId}')" 
+        onmouseleave="leaveStar('${ratingId}')" 
+        onclick="clickStar(${i},'${ratingId}')">★</span>`;
+    } else {
+      html += `<span class="star${filled}">★</span>`;
+    }
+  }
+  container.innerHTML = html;
+}
+
+function hoverStar(val, id) {
+  const wrap = document.getElementById(id);
+  if (!wrap) return;
+  wrap.querySelectorAll('.star').forEach((s,i) => {
+    s.classList.toggle('filled', i < val);
+  });
+}
+function leaveStar(id) {
+  const wrap = document.getElementById(id);
+  if (!wrap) return;
+  const v = parseInt(wrap.dataset.value || '5');
+  wrap.querySelectorAll('.star').forEach((s,i) => s.classList.toggle('filled', i < v));
+}
+function clickStar(val, id) {
+  const wrap = document.getElementById(id);
+  if (!wrap) return;
+  wrap.dataset.value = val;
+  wrap.querySelectorAll('.star').forEach((s,i) => s.classList.toggle('filled', i < val));
+}
+
+function renderCommentsSection() {
+  const data = getFilmData();
+  const avg = getAvgRating(data);
+  const totalComments = (data.comments || []).length;
+
+  // Avg rating block
+  const avgWrap = document.getElementById('avgRatingWrap');
+  if (totalComments > 0) {
+    avgWrap.style.display = 'flex';
+    document.getElementById('avgScore').textContent = avg.toFixed(1);
+    document.getElementById('avgLabel').textContent = `Berdasarkan ${totalComments} ulasan`;
+    const avgStarsEl = document.getElementById('avgStars');
+    renderStars(Math.round(avg), avgStarsEl, false, '');
+  } else {
+    avgWrap.style.display = 'none';
+  }
+
+  // Form area
+  const formArea = document.getElementById('commentFormArea');
+  if (currentUser) {
+    formArea.innerHTML = `
+      <div class="comment-form" id="mainCommentForm">
+        <h4>Berikan Rating & Komentar Anda</h4>
+        <div class="comment-error" id="commentError"></div>
+        <div class="comment-rating-row">
+          <label>Rating</label>
+          <div class="stars" id="inputRating" data-value="5"></div>
+        </div>
+        <div style="margin-bottom:1rem">
+          <label>Komentar</label>
+          <textarea id="commentTextInput" placeholder="Bagikan pendapat Anda tentang film ini..."></textarea>
+        </div>
+        <button class="btn-comment" onclick="submitComment()">Kirim Komentar</button>
+      </div>
+    `;
+    renderStars(5, document.getElementById('inputRating'), true, 'inputRating');
+  } else {
+    formArea.innerHTML = `
+      <div class="login-prompt">
+        Silakan <a href="#" onclick="closeVideoModal();openLoginModal(event);return false"><strong>login</strong></a> untuk memberikan rating dan komentar.
+      </div>
+    `;
+  }
+
+  // Comments list
+  renderCommentsList(data);
+}
+
+function renderCommentsList(data) {
+  const listEl = document.getElementById('commentsList');
+  const comments = data.comments || [];
+
+  if (comments.length === 0) {
+    listEl.innerHTML = `<p class="no-comments">Jadilah yang pertama memberikan rating dan komentar!</p>`;
+    return;
+  }
+
+  listEl.innerHTML = `<h4>Komentar (${comments.length})</h4>` +
+    comments.map(c => {
+      const replies = (c.replies || []).map(r => `
+        <div class="reply-card">
+          <div class="reply-author">${escHtml(r.name)} <span class="reply-at">↩ membalas</span></div>
+          <div class="reply-date">${r.date}</div>
+          <div class="reply-body">${escHtml(r.text)}</div>
+        </div>
+      `).join('');
+      return `
+        <div class="comment-card" id="comment-${c.id}">
+          <div class="comment-header">
+            <div>
+              <div class="comment-author">${escHtml(c.name)}</div>
+              <div class="comment-date">${c.date}</div>
+            </div>
+            <div class="stars">${starsHtml(c.rating)}</div>
+          </div>
+          <div class="comment-body">${escHtml(c.text)}</div>
+          <div class="comment-actions">
+            ${currentUser ? `<button class="btn-reply" onclick="toggleReplyForm('${c.id}')">↩ Balas</button>` : ''}
+          </div>
+          <div class="replies-container" id="replies-${c.id}">${replies}</div>
+          ${currentUser ? `
+            <div class="reply-form" id="replyForm-${c.id}">
+              <textarea id="replyInput-${c.id}" placeholder="Tulis balasan Anda..."></textarea>
+              <div class="reply-form-actions">
+                <button class="btn-reply-send" onclick="submitReply('${c.id}')">Kirim</button>
+                <button class="btn-reply-cancel" onclick="toggleReplyForm('${c.id}')">Batal</button>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }).join('');
+}
+
+function starsHtml(val) {
+  let h = '';
+  for (let i=1;i<=5;i++) h += `<span class="star${i<=val?' filled':''}" style="font-size:16px">★</span>`;
+  return h;
+}
+
+function submitComment() {
+  if (!currentUser) return;
+  const textEl = document.getElementById('commentTextInput');
+  const ratingEl = document.getElementById('inputRating');
+  const errorEl = document.getElementById('commentError');
+  const text = textEl.value.trim();
+  const rating = parseInt(ratingEl.dataset.value || '5');
+
+  if (!text) {
+    errorEl.textContent = 'Komentar tidak boleh kosong.';
+    errorEl.classList.add('show');
+    return;
+  }
+  errorEl.classList.remove('show');
+
+  const data = getFilmData();
+  const comment = {
+    id: Date.now().toString(),
+    name: currentUser.name,
+    email: currentUser.email,
+    text, rating, replies: [],
+    date: new Date().toLocaleDateString('id-ID', { year:'numeric', month:'long', day:'numeric' })
+  };
+  data.comments.push(comment);
+  data.ratings.push(rating);
+  saveFilmData(data);
+  renderCommentsSection();
+}
+
+function toggleReplyForm(commentId) {
+  const form = document.getElementById('replyForm-' + commentId);
+  if (form) form.classList.toggle('open');
+}
+
+function submitReply(commentId) {
+  if (!currentUser) return;
+  const inputEl = document.getElementById('replyInput-' + commentId);
+  const text = inputEl ? inputEl.value.trim() : '';
+  if (!text) return;
+
+  const data = getFilmData();
+  const comment = data.comments.find(c => c.id === commentId);
+  if (!comment) return;
+  if (!comment.replies) comment.replies = [];
+  comment.replies.push({
+    id: Date.now().toString(),
+    name: currentUser.name,
+    email: currentUser.email,
+    text,
+    date: new Date().toLocaleDateString('id-ID', { year:'numeric', month:'long', day:'numeric' })
+  });
+  saveFilmData(data);
+  renderCommentsSection();
+}
+
+function escHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ═══════════════════════════════════════════════════
+//  LOGIN / AUTH
+// ═══════════════════════════════════════════════════
+function openLoginModal(e) { if(e) e.preventDefault(); document.getElementById('loginModal').classList.add('open'); }
+function closeLoginModal() { document.getElementById('loginModal').classList.remove('open'); resetLoginForm(); }
+function handleAuthClick() { currentUser ? logoutUser() : openLoginModal(); }
+
+document.getElementById('loginModal').addEventListener('click', e => {
+  if (e.target === document.getElementById('loginModal')) closeLoginModal();
+});
+
+function switchAuthMode(mode) {
+  authMode = mode;
+  const isReg = mode === 'register';
+  document.getElementById('loginModeHeadline').style.display = isReg ? 'none' : 'block';
+  document.getElementById('registerModeHeadline').style.display = isReg ? 'block' : 'none';
+  document.getElementById('fieldFullName').style.display = isReg ? 'block' : 'none';
+  document.getElementById('fieldConfirmPass').style.display = isReg ? 'block' : 'none';
+  document.getElementById('loginOptions').style.display = isReg ? 'none' : 'flex';
+  document.getElementById('btnSubmitAuth').textContent = isReg ? 'Daftar Akun' : 'Masuk ke Studio';
+  document.getElementById('switchToRegister').style.display = isReg ? 'none' : 'block';
+  document.getElementById('switchToLogin').style.display = isReg ? 'block' : 'none';
+  resetLoginForm();
+}
+
+function resetLoginForm() {
+  ['inputFullName','inputEmail','inputPassword','inputConfirmPass'].forEach(id => {
+    const el = document.getElementById(id); if(el) el.value = '';
+  });
+  const err = document.getElementById('loginError');
+  err.textContent = ''; err.classList.remove('show');
+  document.getElementById('loginSuccess').classList.remove('show');
+  document.getElementById('loginForm').classList.remove('hide');
+}
+
+function handleSubmitAuth() {
+  authMode === 'register' ? doRegister() : doLogin();
+}
+
+function showLoginError(msg) {
+  const err = document.getElementById('loginError');
+  err.textContent = msg; err.classList.add('show');
+  shakeModal();
+}
+
+function shakeModal() {
+  const box = document.getElementById('loginModalBox');
+  let start = null;
+  const step = ts => {
+    if (!start) start = ts;
+    const p = (ts - start) / 400;
+    if (p < 1) { box.style.transform = `translateX(${Math.sin(p*Math.PI*6)*8}px)`; requestAnimationFrame(step); }
+    else box.style.transform = '';
+  };
+  requestAnimationFrame(step);
+}
+
+function doLogin() {
+  const email = document.getElementById('inputEmail').value.trim();
+  const pass = document.getElementById('inputPassword').value;
+  if (!email || !pass) { showLoginError('Mohon isi email dan kata sandi.'); return; }
+  if (!/@gmail\.com$/i.test(email)) { showLoginError('Email harus menggunakan @gmail.com'); return; }
+
+  const demo = DEMO_USERS.find(u => u.email === email && u.pass === pass);
+  if (demo) { loginSuccess(demo.name, email); return; }
+
+  const stored = getStoredUsers().find(u => u.email === email && u.password === pass);
+  if (!stored) { showLoginError('Email atau kata sandi tidak sesuai. Coba: demo@gmail.com / demo'); return; }
+  loginSuccess(stored.name, email);
+}
+
+function doRegister() {
+  const name = document.getElementById('inputFullName').value.trim();
+  const email = document.getElementById('inputEmail').value.trim();
+  const pass = document.getElementById('inputPassword').value;
+  const confirm = document.getElementById('inputConfirmPass').value;
+  if (!name || !email || !pass || !confirm) { showLoginError('Mohon lengkapi semua field.'); return; }
+  if (!/@gmail\.com$/i.test(email)) { showLoginError('Email harus menggunakan @gmail.com'); return; }
+  if (pass.length < 6) { showLoginError('Kata sandi minimal 6 karakter.'); return; }
+  if (pass !== confirm) { showLoginError('Kata sandi tidak cocok.'); return; }
+  const all = [...DEMO_USERS.map(u=>({email:u.email})), ...getStoredUsers()];
+  if (all.find(u => u.email === email)) { showLoginError('Email sudah terdaftar.'); return; }
+  const users = getStoredUsers(); users.push({ email, password:pass, name });
+  localStorage.setItem('sudutLayarUsers', JSON.stringify(users));
+  loginSuccess(name, email);
+}
+
+function loginSuccess(name, email) {
+  document.getElementById('loginForm').classList.add('hide');
+  document.getElementById('successName').textContent = `Halo, ${name}!`;
+  document.getElementById('successMsg').textContent = authMode === 'register'
+    ? 'Akun Anda berhasil dibuat.\nSilakan eksplorasi proyek Anda.'
+    : 'Anda berhasil masuk ke portal Sudut Layar.\nSilakan eksplorasi proyek Anda.';
+  document.getElementById('loginSuccess').classList.add('show');
+  loginUser({ name, email }, true);
+}
+
+function loginUser(user, persist) {
+  currentUser = user;
+  if (persist) localStorage.setItem('sudutLayarCurrentUser', JSON.stringify(user));
+  const ind = document.getElementById('userIndicator');
+  ind.classList.add('show');
+  document.getElementById('userIndicatorName').textContent = user.name.toUpperCase();
+  document.getElementById('navLoginBtn').textContent = 'Keluar';
+}
+
+function logoutUser() {
+  currentUser = null;
+  localStorage.removeItem('sudutLayarCurrentUser');
+  document.getElementById('userIndicator').classList.remove('show');
+  document.getElementById('navLoginBtn').textContent = 'Masuk';
+}
+
+function getStoredUsers() {
+  try { return JSON.parse(localStorage.getItem('sudutLayarUsers')) || []; } catch(e) { return []; }
+}
+</script>
+</body>
+</html>
